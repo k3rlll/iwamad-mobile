@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { useAuth } from '../context/AuthContext';
 import { useChat } from '../hooks/useChat';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
@@ -11,11 +13,12 @@ type ChatPanelProps = {
 
 export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user, status: authStatus } = useAuth();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(false);
   const trimmedText = text.trim();
-  const sendDisabled = status !== 'live' || sending || !trimmedText;
+  const sendDisabled = !user || status !== 'live' || sending || !trimmedText;
 
   useEffect(() => {
     void askNotificationPermission().catch((error) => {
@@ -44,29 +47,39 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   return (
     <View style={styles.panel}>
       <Text accessibilityRole="header" style={styles.heading}>Live chat</Text>
-      <View style={styles.composer}>
-        <TextInput
-          accessibilityLabel="Write a message"
-          placeholder="Write a message"
-          value={text}
-          onChangeText={setText}
-          maxLength={200}
-          style={styles.input}
-        />
+      {user ? (
+        <View style={styles.composer}>
+          <TextInput
+            accessibilityLabel="Write a message"
+            placeholder="Write a message"
+            value={text}
+            onChangeText={setText}
+            maxLength={200}
+            style={styles.input}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: sendDisabled }}
+            disabled={sendDisabled}
+            onPress={submitMessage}
+            style={[styles.button, sendDisabled && styles.buttonDisabled]}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </View>
+      ) : authStatus === 'signed-out' && (
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: sendDisabled }}
-          disabled={sendDisabled}
-          onPress={submitMessage}
-          style={[styles.button, sendDisabled && styles.buttonDisabled]}
+          onPress={() => router.push('/login')}
+          style={[styles.button, styles.signInButton]}
         >
-          <Text style={styles.buttonText}>Send</Text>
+          <Text style={styles.buttonText}>Sign in to chat</Text>
         </Pressable>
-      </View>
+      )}
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.status}>Chat unavailable</Text>}
       {status === 'live' && messages.length === 0 && <Text style={styles.status}>No messages yet</Text>}
-      {sendError && <Text accessibilityRole="alert" style={styles.status}>Could not send message</Text>}
+      {user && sendError && <Text accessibilityRole="alert" style={styles.status}>Could not send message</Text>}
       {messages.slice().reverse().map((message) => (
         <Text key={message.id} style={styles.message}>
           <Text style={styles.author}>{message.author}: </Text>
@@ -112,6 +125,9 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     backgroundColor: '#5D6876',
+  },
+  signInButton: {
+    alignSelf: 'flex-start',
   },
   buttonText: {
     color: '#fff',

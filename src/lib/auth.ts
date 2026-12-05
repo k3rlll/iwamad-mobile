@@ -1,23 +1,16 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 
-function getConfiguredAuth() {
-  if (!auth) {
-    throw new Error('Authentication is unavailable');
-  }
-  return auth;
-}
-
 export function signUp(email: string, password: string) {
-  return createUserWithEmailAndPassword(getConfiguredAuth(), email.trim(), password);
+  return createUserWithEmailAndPassword(auth, email.trim(), password);
 }
 
 export function signIn(email: string, password: string) {
-  return signInWithEmailAndPassword(getConfiguredAuth(), email.trim(), password);
+  return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
 export function signOutUser() {
-  return signOut(getConfiguredAuth());
+  return signOut(auth);
 }
 
 export function authErrorMessage(code: string): string {

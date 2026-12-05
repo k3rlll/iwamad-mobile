@@ -5,8 +5,14 @@
         ".read": true,
         ".indexOn": ["sentAt"],
         "$messageId": {
-          ".write": "!data.exists()",
-          ".validate": "newData.hasChildren(['author', 'text', 'sentAt', 'deviceId']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200"
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['uid', 'author', 'text', 'sentAt', 'deviceId'])",
+          "uid": { ".validate": "newData.val() === auth.uid" },
+          "author": { ".validate": "newData.isString() && newData.val() !== '' && auth.token.email != null && auth.token.email.beginsWith(newData.val() + '@')" },
+          "sentAt": { ".validate": "newData.val() === now" },
+          "text": { ".validate": "newData.isString() && newData.val() !== '' && newData.val().length <= 200" },
+          "deviceId": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+          "$other": { ".validate": false }
         }
       }
     }

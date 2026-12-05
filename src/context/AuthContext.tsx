@@ -12,14 +12,10 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
     user: null,
-    status: auth ? 'loading' : 'signed-out',
+    status: 'loading',
   });
 
   useEffect(() => {
-    if (!auth) {
-      return;
-    }
-
     return onAuthStateChanged(auth, (user) => {
       setState({ user, status: user ? 'signed-in' : 'signed-out' });
     });

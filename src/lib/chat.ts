@@ -7,28 +7,28 @@ import {
   ref,
   serverTimestamp,
 } from 'firebase/database';
-import { Platform } from 'react-native';
-import { db } from './firebase';
+import { auth, db } from './firebase';
 
 export type ChatMessage = {
   id: string;
+  uid: string | null;
   author: string;
   text: string;
   sentAt: number;
   deviceId: string;
 };
 
-const MY_NAME = 'Ramazan';
-export const AUTHOR = `${MY_NAME} (${Platform.OS})`;
 export const DEVICE_ID = 'd-' + Math.random().toString(36).slice(2, 10);
 
 export async function sendMessage(eventId: number, text: string) {
-  if (!db) {
-    throw new Error('Chat unavailable');
+  const user = auth.currentUser;
+  if (!user?.email) {
+    throw new Error('Sign in to chat');
   }
 
   await push(ref(db, `chats/${eventId}`), {
-    author: AUTHOR,
+    uid: user.uid,
+    author: user.email.split('@')[0],
     text,
     sentAt: serverTimestamp(),
     deviceId: DEVICE_ID,
@@ -40,11 +40,6 @@ export function subscribeToChat(
   onMessages: (messages: ChatMessage[]) => void,
   onError: () => void,
 ) {
-  if (!db) {
-    onError();
-    return () => {};
-  }
-
   const chatQuery = query(ref(db, `chats/${eventId}`), orderByChild('sentAt'), limitToLast(50));
   return onValue(
     chatQuery,
@@ -60,7 +55,8 @@ export function subscribeToChat(
           typeof value.deviceId === 'string'
         ) {
           const { author, text, sentAt, deviceId } = value;
-          messages.push({ id: child.key, author, text, sentAt, deviceId });
+          const uid = typeof value.uid === 'string' ? value.uid : null;
+          messages.push({ id: child.key, uid, author, text, sentAt, deviceId });
         }
       });
       onMessages(messages);

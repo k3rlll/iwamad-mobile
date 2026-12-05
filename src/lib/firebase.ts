@@ -6,8 +6,10 @@ import { persistence } from './authPersistence';
 const emulatorHost = __DEV__ ? process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST : undefined;
 
 const firebaseConfig = {
-  apiKey: emulatorHost ? 'demo-iwamad-chat' : process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  apiKey: emulatorHost
+    ? 'demo-iwamad-chat'
+    : process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyBNZLphY6okB3iU64UWDylgHwWY5sGGBo4',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'iwamad-chat-3655d.firebaseapp.com',
   databaseURL: emulatorHost
     ? 'https://demo-iwamad-chat-default-rtdb.firebaseio.com'
     : process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL || 'https://iwamad-chat-3655d-default-rtdb.europe-west1.firebasedatabase.app',
@@ -22,11 +24,9 @@ const firebaseConfig = {
 const existingApp = getApps().find((app) => app.name === 'iwamad-chat');
 
 export const app = existingApp ?? initializeApp(firebaseConfig, 'iwamad-chat');
-export const auth = firebaseConfig.apiKey
-  ? (existingApp ? getAuth(app) : initializeAuth(app, { persistence }))
-  : null;
+export const auth = existingApp ? getAuth(app) : initializeAuth(app, { persistence });
 
-if (auth && emulatorHost && !existingApp) {
+if (emulatorHost && !existingApp) {
   connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
 }
 
