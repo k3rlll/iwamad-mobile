@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadSavedIds, storeSavedIds } from '../lib/savedStorage';
 
 export function useSavedIds() {
@@ -20,7 +20,7 @@ export function useSavedIds() {
     };
   }, []);
 
-  async function toggleSaved(id: number) {
+  const toggleSaved = useCallback(async (id: number) => {
     const hydration = ready.current;
     await hydration;
     if (!hydration || ready.current !== hydration) {
@@ -32,7 +32,7 @@ export function useSavedIds() {
     currentIds.current = next;
     setSavedIds(next);
     await storeSavedIds(next).catch((error) => console.warn('Could not save events', error));
-  }
+  }, []);
 
   return { savedIds, toggleSaved };
 }
