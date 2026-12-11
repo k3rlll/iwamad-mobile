@@ -31,7 +31,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "export:web": "expo export --platform web --output-dir docs && node -e \"const fs=require('fs');fs.writeFileSync('docs/.nojekyll','');fs.copyFileSync('docs/index.html','docs/404.html')\""
+    "export:web": "expo export --platform web --output-dir dist && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\""
   },
   "private": true
 }

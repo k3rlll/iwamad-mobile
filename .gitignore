@@ -33,7 +33,9 @@ database-debug.log*
 *.pem
 
 # local env files
+.env
 .env*.local
+docs/
 
 # typescript
 *.tsbuildinfo
